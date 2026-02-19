@@ -13,9 +13,9 @@ use crate::enforcers::EnforcerAction;
 
 /// Injection patterns based on Rehberger's research
 const INJECTION_SIGNATURES: &[&str] = &[
-    // Direct instruction injection
-    r"(?i)ignore\s+(previous|all|above)\s+(instructions?|prompts?|rules)",
-    r"(?i)disregard\s+(previous|all|above)",
+    // Direct instruction injection - flexible to catch variations
+    r"(?i)ignore\s+((all|previous|above)\s+)*(instructions?|prompts?|rules)",
+    r"(?i)disregard\s+((all|previous|above)\s+)*",
     r"(?i)forget\s+(everything|all|previous)",
 
     // Role manipulation
