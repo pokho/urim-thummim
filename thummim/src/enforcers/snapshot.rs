@@ -53,6 +53,7 @@ impl SnapshotEnforcer {
     }
 
     /// Export container filesystem as tar
+    #[allow(dead_code)]
     async fn export_filesystem(&self, container: &str, output_path: &PathBuf) -> Result<()> {
         info!(container = %container, output = ?output_path, "Exporting filesystem");
 

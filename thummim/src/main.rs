@@ -161,7 +161,7 @@ async fn run_daemon_mode(args: &Args) -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn run_status_check(args: &Args) -> anyhow::Result<()> {
+async fn run_status_check(_args: &Args) -> anyhow::Result<()> {
     info!("Checking container status");
 
     // TODO: Implement status check via podman API
@@ -194,7 +194,7 @@ fn run_tests(all: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn run_forensics(args: &Args, output: &PathBuf) -> anyhow::Result<()> {
+async fn run_forensics(_args: &Args, output: &PathBuf) -> anyhow::Result<()> {
     info!(output = ?output, "Generating forensic report");
 
     // TODO: Implement forensics report generation

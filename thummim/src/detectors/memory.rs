@@ -24,6 +24,7 @@ pub struct ResourceSnapshot {
 
 /// Memory detector configuration
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)]
 pub struct MemoryConfig {
     /// Warning threshold (percentage)
     pub warning_threshold: f32,
@@ -36,12 +37,14 @@ pub struct MemoryConfig {
 }
 
 /// Memory anomaly detector
+#[allow(dead_code)]
 pub struct MemoryDetector {
     config: MemoryConfig,
     monitor_config: MonitorConfig,
     high_usage_start: Option<std::time::Instant>,
 }
 
+#[allow(dead_code)]
 impl MemoryDetector {
     pub fn new(monitor_config: &MonitorConfig) -> Result<Self> {
         let config = load_config(&monitor_config.config_dir, "thresholds")
@@ -137,7 +140,7 @@ impl Detector for MemoryDetector {
     }
 
     async fn detect(&self) -> Result<Vec<DetectorResult>> {
-        let mut results = Vec::new();
+        let results = Vec::new();
 
         // Get current resource usage
         if let Ok(snapshot) = self.get_resource_snapshot() {

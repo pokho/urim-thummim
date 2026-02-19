@@ -4,7 +4,7 @@
 
 use anyhow::Result;
 use serde::{Serialize, Deserialize};
-use tracing::{debug, warn};
+use tracing::debug;
 
 use super::{Detector, DetectorResult, load_config, create_anomaly};
 use crate::monitor::{MonitorConfig, Severity};
@@ -23,6 +23,7 @@ pub struct ProcessInfo {
 
 /// Process detector configuration
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)]
 pub struct ProcessConfig {
     /// Maximum allowed PIDs
     pub max_pids: u32,
@@ -41,6 +42,7 @@ pub struct MonitoredPattern {
 }
 
 /// Process anomaly detector
+#[allow(dead_code)]
 pub struct ProcessDetector {
     config: ProcessConfig,
     monitor_config: MonitorConfig,
@@ -49,6 +51,7 @@ pub struct ProcessDetector {
 }
 
 impl ProcessDetector {
+    #[allow(dead_code)]
     pub fn new(monitor_config: &MonitorConfig) -> Result<Self> {
         let config = load_config(&monitor_config.config_dir, "rules")
             .ok()
@@ -108,6 +111,7 @@ impl ProcessDetector {
     }
 
     /// Check for fork bombs
+    #[allow(dead_code)]
     fn check_fork_bomb(&mut self, current_count: u32) -> Option<DetectorResult> {
         let fork_rate = if self.last_process_count > 0 {
             current_count.saturating_sub(self.last_process_count)

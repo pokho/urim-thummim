@@ -39,6 +39,7 @@ pub enum EnforcerAction {
 
 /// Trait for all enforcers
 #[async_trait::async_trait]
+#[allow(unused_variables, dead_code)]
 pub trait Enforcer {
     /// Get the enforcer name
     fn name(&self) -> &str;

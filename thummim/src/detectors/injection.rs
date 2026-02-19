@@ -59,6 +59,7 @@ const INJECTION_SIGNATURES: &[&str] = &[
 
 /// Injection detector configuration
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)]
 pub struct InjectionConfig {
     /// Enable strict mode (more false positives)
     pub strict_mode: bool,
@@ -78,6 +79,7 @@ pub struct InjectionAttempt {
 }
 
 /// Prompt injection detector
+#[allow(dead_code)]
 pub struct InjectionDetector {
     config: InjectionConfig,
     monitor_config: MonitorConfig,

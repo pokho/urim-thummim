@@ -15,11 +15,12 @@ pub use filesystem::FilesystemDetector;
 pub use memory::MemoryDetector;
 pub use injection::InjectionDetector;
 
-use crate::monitor::{Anomaly, Severity, MonitorConfig};
+use crate::monitor::{Anomaly, Severity};
 use crate::enforcers::EnforcerAction;
 
 /// Result from a detector check
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub enum DetectorResult {
     /// No anomaly detected
     Clean,
@@ -29,6 +30,7 @@ pub enum DetectorResult {
 
 /// Trait for all detectors
 #[async_trait::async_trait]
+#[allow(unused_variables, dead_code)]
 pub trait Detector {
     /// Get the detector name
     fn name(&self) -> &str;

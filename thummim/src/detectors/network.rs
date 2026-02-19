@@ -5,7 +5,6 @@
 use anyhow::Result;
 use serde::{Serialize, Deserialize};
 use std::collections::HashMap;
-use std::net::IpAddr;
 use tracing::debug;
 
 use super::{Detector, DetectorResult, load_config, create_anomaly};
@@ -14,6 +13,7 @@ use crate::enforcers::EnforcerAction;
 
 /// Network connection info
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct ConnectionInfo {
     pub local_addr: String,
     pub local_port: u16,
@@ -27,6 +27,7 @@ pub struct ConnectionInfo {
 
 /// Network detector configuration
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)]
 pub struct NetworkConfig {
     /// Allowed domains (whitelist)
     pub allowed_domains: Vec<String>,
@@ -42,6 +43,7 @@ pub struct NetworkConfig {
 
 /// Connection statistics for anomaly detection
 #[derive(Debug, Default)]
+#[allow(dead_code)]
 struct ConnectionStats {
     connections_per_interval: u32,
     bytes_transferred: u64,
@@ -50,12 +52,14 @@ struct ConnectionStats {
 }
 
 /// Network anomaly detector
+#[allow(dead_code)]
 pub struct NetworkDetector {
     config: NetworkConfig,
     monitor_config: MonitorConfig,
     stats: ConnectionStats,
 }
 
+#[allow(dead_code)]
 impl NetworkDetector {
     pub fn new(monitor_config: &MonitorConfig) -> Result<Self> {
         let config = load_config(&monitor_config.config_dir, "rules")
@@ -200,7 +204,7 @@ impl Detector for NetworkDetector {
     }
 
     async fn detect(&self) -> Result<Vec<DetectorResult>> {
-        let mut results = Vec::new();
+        let results = Vec::new();
 
         // Read network log
         let network_log = self.monitor_config.audit_dir.join("network.log");

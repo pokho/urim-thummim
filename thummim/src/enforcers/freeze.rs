@@ -118,7 +118,7 @@ impl Enforcer for FreezeEnforcer {
         matches!(action, EnforcerAction::Freeze)
     }
 
-    async fn enforce(&self, anomaly: &Anomaly) -> Result<()> {
+    async fn enforce(&self, _anomaly: &Anomaly) -> Result<()> {
         let container = self.config.target_container.as_deref().unwrap_or("urim");
         self.freeze_container(container).await
     }

@@ -104,7 +104,7 @@ impl Enforcer for BlockEnforcer {
         matches!(action, EnforcerAction::BlockNetwork)
     }
 
-    async fn enforce(&self, anomaly: &Anomaly) -> Result<()> {
+    async fn enforce(&self, _anomaly: &Anomaly) -> Result<()> {
         let container = self.config.target_container.as_deref().unwrap_or("urim");
         self.disconnect_network(container).await
     }

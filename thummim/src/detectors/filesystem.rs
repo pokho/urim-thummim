@@ -13,6 +13,7 @@ use crate::enforcers::EnforcerAction;
 
 /// File change event
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct FileEvent {
     pub path: String,
     pub event_type: String,
@@ -21,6 +22,7 @@ pub struct FileEvent {
 
 /// Filesystem detector configuration
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)]
 pub struct FilesystemConfig {
     /// Allowed write paths
     pub allowed_paths: Vec<String>,
@@ -33,11 +35,13 @@ pub struct FilesystemConfig {
 }
 
 /// Filesystem anomaly detector
+#[allow(dead_code)]
 pub struct FilesystemDetector {
     config: FilesystemConfig,
     monitor_config: MonitorConfig,
 }
 
+#[allow(dead_code)]
 impl FilesystemDetector {
     pub fn new(monitor_config: &MonitorConfig) -> Result<Self> {
         let config = load_config(&monitor_config.config_dir, "rules")
@@ -164,7 +168,7 @@ impl Detector for FilesystemDetector {
     }
 
     async fn detect(&self) -> Result<Vec<DetectorResult>> {
-        let mut results = Vec::new();
+        let results = Vec::new();
 
         // Read audit log for filesystem events
         let audit_log = self.monitor_config.audit_dir.join("urim.log");

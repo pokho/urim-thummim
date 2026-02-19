@@ -194,6 +194,7 @@ impl Monitor {
     }
 
     /// Stop the monitoring loop
+    #[allow(dead_code)]
     pub fn stop(&mut self) {
         self.running = false;
         info!("Stop signal received");
