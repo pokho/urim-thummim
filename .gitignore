@@ -1,0 +1,66 @@
+# Urim ✠ Thummim .gitignore
+
+# Environment variables (NEVER commit API keys)
+.env
+.env.*
+*.env
+
+# Build artifacts
+target/
+dist/
+build/
+*.o
+*.so
+*.dylib
+*.dll
+
+# Node.js
+node_modules/
+.npm/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and audit data
+*.log
+shared/audit/*.log
+shared/audit/snapshots/
+shared/control/*.pid
+
+# Workspace (user projects)
+urim/workspace/*
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+.blob-report/
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+.temp/
+
+# Container images (built locally)
+*.tar
+*.tar.gz
+*.tar.xz
