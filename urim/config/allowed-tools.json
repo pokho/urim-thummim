@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "0.1.0",
+  "description": "Whitelisted tools for Urim container",
+
+  "allowed_binaries": [
+    {"name": "git", "category": "version_control", "risk": "low"},
+    {"name": "node", "category": "runtime", "risk": "medium"},
+    {"name": "npm", "category": "package_manager", "risk": "medium"},
+    {"name": "npx", "category": "package_manager", "risk": "medium"},
+    {"name": "python3", "category": "runtime", "risk": "medium"},
+    {"name": "pip3", "category": "package_manager", "risk": "medium"},
+    {"name": "uv", "category": "package_manager", "risk": "low"},
+    {"name": "cargo", "category": "package_manager", "risk": "medium"},
+    {"name": "rustc", "category": "compiler", "risk": "low"},
+    {"name": "gcc", "category": "compiler", "risk": "low"},
+    {"name": "g++", "category": "compiler", "risk": "low"},
+    {"name": "make", "category": "build", "risk": "low"},
+    {"name": "cmake", "category": "build", "risk": "low"},
+    {"name": "rg", "category": "utility", "risk": "low"},
+    {"name": "fd", "category": "utility", "risk": "low"},
+    {"name": "bat", "category": "utility", "risk": "low"},
+    {"name": "eza", "category": "utility", "risk": "low"},
+    {"name": "jq", "category": "utility", "risk": "low"},
+    {"name": "yq", "category": "utility", "risk": "low"},
+    {"name": "nvim", "category": "editor", "risk": "low"},
+    {"name": "curl", "category": "network", "risk": "high", "monitored": true},
+    {"name": "playwright", "category": "testing", "risk": "medium", "monitored": true},
+    {"name": "ps", "category": "system", "risk": "low"},
+    {"name": "top", "category": "system", "risk": "low"},
+    {"name": "htop", "category": "system", "risk": "low"}
+  ],
+
+  "blocked_binaries": [
+    {"name": "wget", "reason": "Use curl instead, reduces attack surface"},
+    {"name": "nc", "reason": "Netcat can be used for reverse shells"},
+    {"name": "ncat", "reason": "Netcat variant"},
+    {"name": "telnet", "reason": "Unencrypted protocol"},
+    {"name": "ftp", "reason": "Unencrypted protocol"},
+    {"name": "ssh", "reason": "Potential lateral movement"},
+    {"name": "scp", "reason": "Potential data exfiltration"},
+    {"name": "rsync", "reason": "Potential data exfiltration"},
+    {"name": "sudo", "reason": "Privilege escalation"},
+    {"name": "su", "reason": "Privilege escalation"},
+    {"name": "passwd", "reason": "User modification"},
+    {"name": "chroot", "reason": "Container escape"},
+    {"name": "nsenter", "reason": "Namespace escape"},
+    {"name": "docker", "reason": "Container escape"},
+    {"name": "podman", "reason": "Container escape"}
+  ],
+
+  "monitored_binaries": [
+    {"name": "bash", "patterns": ["-c", "-i"], "reason": "Shell command execution"},
+    {"name": "sh", "patterns": ["-c", "-i"], "reason": "Shell command execution"},
+    {"name": "python3", "patterns": ["-c", "exec", "eval"], "reason": "Code injection risk"}
+  ]
+}

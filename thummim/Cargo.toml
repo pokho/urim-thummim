@@ -1,0 +1,75 @@
+[package]
+name = "thummim"
+version = "0.1.0"
+edition = "2021"
+description = "Security watchdog for Urim AI agent container"
+license = "MIT"
+authors = ["Urim-Thummim Framework"]
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.42", features = ["full"] }
+async-trait = "0.1"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Configuration
+config = "0.14"
+serde_yaml = "0.9"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# System monitoring
+sysinfo = "0.32"
+procfs = "0.17"
+
+# Container management (podman)
+containers-api = "0.3"
+
+# Networking
+dns-lookup = "2.1"
+
+# Pattern matching for injection detection
+regex = "1.11"
+
+# Time handling
+chrono = { version = "0.4", features = ["serde"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# CLI
+clap = { version = "4.5", features = ["derive", "env"] }
+
+# Notifications (optional)
+notify-rust = { version = "4.11", optional = true }
+
+# Compression (for forensics)
+flate2 = "1.0"
+
+[dev-dependencies]
+tempfile = "3.14"
+tokio-test = "0.4"
+criterion = "0.5"
+
+[features]
+default = []
+desktop-notifications = ["notify-rust"]
+
+[[bin]]
+name = "thummim"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+debug = true

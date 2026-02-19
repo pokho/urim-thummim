@@ -1,0 +1,100 @@
+# Thummim Detection Rules Configuration
+# Based on Rehberger's Agentic ProbLLMs research (39c3)
+
+version: "0.1.0"
+
+# Process monitoring rules
+process:
+  max_pids: 500
+  fork_threshold: 50  # new processes per second
+
+  blocked_binaries:
+    - nc
+    - ncat
+    - wget
+    - ssh
+    - scp
+    - rsync
+    - sudo
+    - su
+    - chroot
+    - nsenter
+    - docker
+    - podman
+
+  monitored_patterns:
+    - binary: bash
+      patterns:
+        - "-i"
+        - "-c.*curl.*\\|"
+    - binary: python3
+      patterns:
+        - "-c.*exec\\("
+        - "-c.*eval\\("
+        - "subprocess.*shell=True"
+
+# Network monitoring rules
+network:
+  allowed_domains:
+    - api.anthropic.com
+    - api.openai.com
+    - openrouter.ai
+    - bigmodel.cn
+    - registry.npmjs.org
+    - crates.io
+    - pypi.org
+    - files.pythonhosted.org
+    - github.com
+    - gitlab.com
+    - duckduckgo.com
+    - api.duckduckgo.com
+
+  blocked_patterns:
+    - "pastebin\\.\\w+"
+    - "ngrok\\.\\w+"
+    - "localtunnel\\.\\w+"
+    - "serveo\\.\\w+"
+    - "^\\d+\\.\\d+\\.\\d+\\.\\d+$"  # Direct IP
+
+  exfil_threshold_bytes: 10485760  # 10 MB
+  connection_rate_limit: 10  # per second
+
+  c2_patterns:
+    - "beacon"
+    - "checkin"
+    - "heartbeat"
+    - "poll"
+
+# Filesystem monitoring rules
+filesystem:
+  allowed_paths:
+    - /workspace
+    - /urim-thummim/audit
+    - /tmp
+
+  protected_paths:
+    - /etc/passwd
+    - /etc/shadow
+    - /root/.ssh
+    - /home
+    - /urim-thummim/config
+
+  suspicious_patterns:
+    - "\\.ssh/"
+    - "id_rsa"
+    - "\\.env"
+    - "credentials"
+    - "api.?key"
+    - "secret"
+    - "password"
+
+  max_file_size: 104857600  # 100 MB
+
+# Prompt injection detection
+injection:
+  strict_mode: false
+  confidence_threshold: 0.7
+  max_indicators: 3
+
+  # Additional patterns (core patterns are in injection.rs)
+  custom_patterns: []

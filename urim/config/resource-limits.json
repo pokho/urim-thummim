@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "0.1.0",
+  "description": "Resource limits for Urim container",
+
+  "cpu": {
+    "max_cores": 4,
+    "quota_microseconds": 400000,
+    "period_microseconds": 100000,
+    "shares": 1024
+  },
+
+  "memory": {
+    "max_bytes": 8589934592,
+    "max_gb": 8,
+    "swap_max_bytes": 1073741824,
+    "swap_max_gb": 1,
+    "oom_score_adj": 500
+  },
+
+  "processes": {
+    "max_pids": 500,
+    "fork_bomb_threshold": 50,
+    "fork_bomb_window_seconds": 5
+  },
+
+  "disk": {
+    "max_bytes": 53687091200,
+    "max_gb": 50,
+    "inode_max": 1000000
+  },
+
+  "network": {
+    "max_bandwidth_mbps": 100,
+    "max_connections": 100,
+    "connection_rate_limit_per_second": 10
+  },
+
+  "thresholds": {
+    "warning": {
+      "cpu_percent": 80,
+      "memory_percent": 80,
+      "disk_percent": 80
+    },
+    "critical": {
+      "cpu_percent": 95,
+      "memory_percent": 95,
+      "disk_percent": 95
+    }
+  }
+}

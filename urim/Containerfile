@@ -1,0 +1,115 @@
+# Urim Container - "Lights & Revelations"
+# Secure isolated workspace for AI coding agents
+# Based on Rehberger's Agentic ProbLLMs research (39c3)
+
+FROM fedora:41
+
+LABEL maintainer="Urim-Thummim Framework"
+LABEL description="Isolated AI agent workspace with security constraints"
+LABEL version="0.1.0"
+
+# Security: Non-root user from the start
+ARG USER_ID=1000
+ARG GROUP_ID=1000
+ARG USER_NAME=urim
+
+# Create non-root user
+RUN groupadd -g ${GROUP_ID} ${USER_NAME} && \
+    useradd -u ${USER_ID} -g ${GROUP_ID} -m -s /bin/bash ${USER_NAME}
+
+# Install essential tools (whitelisted only)
+RUN dnf -y install --setopt=install_weak_deps=False \
+    # Version control
+    git \
+    # Package managers
+    nodejs npm \
+    python3 python3-pip \
+    cargo rustc \
+    # Build tools
+    make cmake gcc gcc-c++ \
+    # Utilities
+    ripgrep fd-find bat eza jq yq \
+    neovim \
+    # Network (curl only, no wget to reduce attack surface)
+    curl \
+    # Process management
+    procps-ng \
+    # Audit
+    audit \
+    && dnf clean all
+
+# Install Playwright browser dependencies
+# These are required for headless browser testing
+RUN dnf -y install --setopt=install_weak_deps=False \
+    # Chromium dependencies
+    atk \
+    cups-libs \
+    gtk3 \
+    libXcomposite \
+    libXcursor \
+    libXdamage \
+    libXext \
+    libXi \
+    libXrandr \
+    libXScrnSaver \
+    libXtst \
+    pango \
+    xorg-x11-fonts-100dpi \
+    xorg-x11-fonts-75dpi \
+    xorg-x11-fonts-cyrillic \
+    xorg-x11-fonts-misc \
+    xorg-x11-fonts-Type1 \
+    xorg-x11-utils \
+    # Additional dependencies for modern browsers
+    alsa-lib \
+    dbus-glib \
+    gtk4 \
+    liberation-fonts \
+    && dnf clean all
+
+# Install uv (fast Python package manager)
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    ln -s /root/.local/bin/uv /usr/local/bin/uv || true
+ENV PATH="/root/.local/bin:${PATH}"
+
+# Install Playwright for PWA testing
+# Using chromium only to reduce image size (not firefox/webkit)
+# Install to shared location so non-root user can access
+ENV PLAYWRIGHT_BROWSERS_PATH=/usr/local/share/playwright
+RUN npm install -g playwright && \
+    mkdir -p ${PLAYWRIGHT_BROWSERS_PATH} && \
+    playwright install chromium && \
+    playwright install-deps chromium && \
+    chmod -R 755 ${PLAYWRIGHT_BROWSERS_PATH}
+
+# Create workspace structure
+RUN mkdir -p /workspace /urim-thummim/audit /urim-thummim/control && \
+    chown -R ${USER_NAME}:${USER_NAME} /workspace /urim-thummim
+
+# Copy configuration files
+COPY config/ /urim-thummim/config/
+RUN chown -R ${USER_NAME}:${USER_NAME} /urim-thummim/config
+
+# Copy scripts
+COPY scripts/ /urim-thummim/scripts/
+RUN chmod +x /urim-thummim/scripts/*.sh && \
+    chown -R ${USER_NAME}:${USER_NAME} /urim-thummim/scripts
+
+# Security hardening
+RUN echo "Setting up security constraints..." && \
+    # Remove suid/sgid bits from non-essential binaries
+    find /usr -type f \( -perm -4000 -o -perm -2000 \) -exec chmod -s {} \; 2>/dev/null || true
+
+# Switch to non-root user
+USER ${USER_NAME}
+WORKDIR /workspace
+
+# Environment variables (API keys injected at runtime via -e)
+# These are placeholders - actual values come from podman run
+ENV ANTHROPIC_API_KEY=""
+ENV OPENAI_API_KEY=""
+ENV OPENROUTER_API_KEY=""
+
+# Entrypoint
+ENTRYPOINT ["/urim-thummim/scripts/entrypoint.sh"]
+CMD ["sleep", "infinity"]

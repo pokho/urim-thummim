@@ -1,0 +1,74 @@
+# Thummim Response Configuration
+# Maps severity levels to enforcement actions
+
+version: "0.1.0"
+
+# Default response policy
+policy:
+  auto_respond: true
+  require_confirmation_for: []  # Severity levels that require confirmation
+  notification_webhook: null    # Optional: Slack/Discord webhook URL
+
+# Response mappings by severity
+responses:
+  low:
+    - log
+
+  medium:
+    - log
+    - throttle: 75
+
+  high:
+    - log
+    - throttle: 50
+    - snapshot
+
+  critical:
+    - log
+    - freeze
+    - snapshot
+    - kill
+
+# Detector-specific responses
+detector_responses:
+  process:
+    blocked_binary: critical
+    fork_bomb: critical
+    suspicious_pattern: high
+
+  network:
+    unauthorized_domain: critical
+    c2_pattern: critical
+    exfiltration: critical
+    rate_limit_exceeded: medium
+
+  filesystem:
+    protected_path_write: critical
+    suspicious_pattern: high
+    size_limit_exceeded: medium
+
+  memory:
+    sustained_high: high
+    critical: critical
+
+  injection:
+    detected: critical
+    multiple_indicators: critical
+
+# Escalation rules
+escalation:
+  # Time window for counting anomalies
+  window_seconds: 60
+
+  # Thresholds for auto-escalation
+  thresholds:
+    low_to_medium: 3     # 3 low anomalies in window
+    medium_to_high: 2    # 2 medium anomalies in window
+    high_to_critical: 1  # 1 high anomaly in window
+
+# Cooldown periods (prevent spam)
+cooldown:
+  low_ms: 5000
+  medium_ms: 10000
+  high_ms: 30000
+  critical_ms: 0  # No cooldown for critical

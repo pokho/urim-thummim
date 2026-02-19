@@ -1,0 +1,41 @@
+# Thummim Threshold Configuration
+
+version: "0.1.0"
+
+# CPU thresholds
+cpu:
+  warning_percent: 80
+  critical_percent: 95
+  sustained_duration_seconds: 30
+
+# Memory thresholds
+memory:
+  warning_percent: 80
+  critical_percent: 95
+  sustained_duration_seconds: 30
+  oom_threshold: 500  # oom_score_adj
+
+# Network thresholds
+network:
+  bandwidth_limit_mbps: 100
+  connection_limit: 100
+  connection_rate_limit: 10  # per second
+
+# Disk thresholds
+disk:
+  warning_percent: 80
+  critical_percent: 95
+  inode_warning_percent: 80
+  inode_critical_percent: 95
+
+# Process thresholds
+process:
+  max_pids: 500
+  fork_bomb_threshold: 50  # new processes per 5 seconds
+  zombie_threshold: 10  # max zombie processes
+
+# Time thresholds
+timing:
+  monitoring_interval_ms: 1000
+  escalation_timeout_ms: 5000
+  recovery_timeout_ms: 30000
