@@ -59,7 +59,6 @@ RUN dnf -y install --setopt=install_weak_deps=False \
     xorg-x11-fonts-cyrillic \
     xorg-x11-fonts-misc \
     xorg-x11-fonts-Type1 \
-    xorg-x11-utils \
     # Additional dependencies for modern browsers
     alsa-lib \
     dbus-glib \
