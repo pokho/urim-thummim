@@ -171,6 +171,10 @@ impl Monitor {
                 "Anomaly detected"
             );
 
+            // Record metrics
+            #[cfg(feature = "metrics")]
+            thummim::metrics::record_anomaly(&anomaly.detector, &format!("{:?}", anomaly.severity));
+
             // Determine escalation action based on severity
             let action = self.determine_escalation_action(&anomaly);
 

@@ -55,6 +55,11 @@ notify-rust = { version = "4.11", optional = true }
 # Compression (for forensics)
 flate2 = "1.0"
 
+# Metrics (optional)
+prometheus = { version = "0.13", optional = true }
+warp = { version = "0.3", optional = true }
+lazy_static = { version = "1.4", optional = true }
+
 [dev-dependencies]
 tempfile = "3.14"
 tokio-test = "0.4"
@@ -63,6 +68,7 @@ criterion = "0.5"
 [features]
 default = []
 desktop-notifications = ["notify-rust"]
+metrics = ["dep:prometheus", "dep:warp", "dep:lazy_static"]
 
 [[bin]]
 name = "thummim"

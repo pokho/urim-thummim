@@ -71,6 +71,14 @@ enum Commands {
         #[arg(short, long, default_value = "./forensics")]
         output: PathBuf,
     },
+
+    /// Start metrics server
+    #[cfg(feature = "metrics")]
+    Metrics {
+        /// Port for metrics server
+        #[arg(short, long, default_value = "9090")]
+        port: u16,
+    },
 }
 
 #[tokio::main]
@@ -103,6 +111,10 @@ async fn main() -> anyhow::Result<()> {
         "Thummim starting"
     );
 
+    // Initialize metrics if feature is enabled
+    #[cfg(feature = "metrics")]
+    thummim::metrics::init();
+
     // Handle commands
     match args.command {
         Some(Commands::Watch { ref container }) => {
@@ -122,6 +134,10 @@ async fn main() -> anyhow::Result<()> {
         }
         Some(Commands::Forensics { ref output }) => {
             run_forensics(&args, output).await?;
+        }
+        #[cfg(feature = "metrics")]
+        Some(Commands::Metrics { port }) => {
+            run_metrics_server(port).await?;
         }
         None => {
             // Default: start daemon
@@ -831,4 +847,22 @@ To export the filesystem:
     println!();
 
     Ok(())
+}
+
+/// Run metrics server (only available with metrics feature)
+#[cfg(feature = "metrics")]
+async fn run_metrics_server(port: u16) -> anyhow::Result<()> {
+    info!(port = port, "Starting metrics server");
+
+    println!("╔════════════════════════════════════════════════════════════╗");
+    println!("║              THUMMIM METRICS SERVER                         ║");
+    println!("╚════════════════════════════════════════════════════════════╝");
+    println!();
+    println!("Metrics endpoint: http://localhost:{}/metrics", port);
+    println!("Health endpoint:  http://localhost:{}/health", port);
+    println!();
+    println!("Press Ctrl+C to stop...");
+    println!();
+
+    thummim::metrics::start_server(port).await
 }

@@ -2,6 +2,8 @@
 
 pub mod types;
 pub mod error;
+#[cfg(feature = "metrics")]
+pub mod metrics;
 
 pub use types::*;
 pub use error::{ThummimError, Result};
