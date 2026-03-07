@@ -8,6 +8,7 @@ mod network;
 mod filesystem;
 mod memory;
 mod injection;
+mod pairwise_tests;
 
 pub use process::ProcessDetector;
 pub use network::NetworkDetector;
