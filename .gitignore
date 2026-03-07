@@ -64,3 +64,4 @@ playwright/.cache/
 *.tar
 *.tar.gz
 *.tar.xz
+shared/control/*.pid
