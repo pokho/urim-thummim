@@ -157,8 +157,13 @@ impl Monitor {
     }
 
     /// Process detected anomalies with appropriate enforcers
+    /// Implements severity-based escalation logic
     async fn process_anomalies(&mut self, anomalies: Vec<Anomaly>) -> anyhow::Result<()> {
-        for anomaly in anomalies {
+        // Sort anomalies by severity (highest first)
+        let mut sorted_anomalies = anomalies;
+        sorted_anomalies.sort_by(|a, b| b.severity.cmp(&a.severity));
+
+        for anomaly in sorted_anomalies {
             info!(
                 detector = %anomaly.detector,
                 severity = ?anomaly.severity,
@@ -166,31 +171,85 @@ impl Monitor {
                 "Anomaly detected"
             );
 
-            // Find appropriate enforcer based on recommended action
+            // Determine escalation action based on severity
+            let action = self.determine_escalation_action(&anomaly);
+
+            // Find appropriate enforcer based on determined action
+            let mut enforced = false;
             for enforcer in &self.enforcers {
-                if enforcer.can_handle(&anomaly.recommended_action) {
+                if enforcer.can_handle(&action) {
                     match enforcer.enforce(&anomaly).await {
                         Ok(_) => {
                             info!(
                                 enforcer = %enforcer.name(),
-                                action = ?anomaly.recommended_action,
+                                action = ?action,
                                 "Enforcement action completed"
                             );
+                            enforced = true;
                             break;
                         }
                         Err(e) => {
                             error!(
                                 enforcer = %enforcer.name(),
                                 error = %e,
-                                "Enforcement action failed"
+                                "Enforcement action failed, trying next enforcer"
                             );
+                            // Continue to next enforcer if this one fails
                         }
                     }
                 }
             }
+
+            if !enforced {
+                warn!(
+                    action = ?action,
+                    "No enforcer could handle action, logging only"
+                );
+                // Fallback: always log
+                let log_enforcer = LogEnforcer::new(&self.config)?;
+                log_enforcer.enforce(&anomaly).await?;
+            }
         }
 
         Ok(())
+    }
+
+    /// Determine enforcement action based on severity and escalation policy
+    fn determine_escalation_action(&self, anomaly: &Anomaly) -> EnforcerAction {
+        // Start with the recommended action
+        let recommended = &anomaly.recommended_action;
+
+        // Severity-based escalation matrix
+        match anomaly.severity {
+            Severity::Low => {
+                // Low severity: Just log
+                EnforcerAction::Log
+            }
+            Severity::Medium => {
+                // Medium severity: Log + potentially throttle
+                match recommended {
+                    EnforcerAction::Kill | EnforcerAction::Freeze | EnforcerAction::BlockNetwork => {
+                        // Downgrade aggressive recommendations for medium severity
+                        EnforcerAction::Throttle(50) // 50% resources
+                    }
+                    _ => recommended.clone()
+                }
+            }
+            Severity::High => {
+                // High severity: Block network, freeze, or recommended
+                match recommended {
+                    EnforcerAction::Kill => {
+                        // Don't kill on high severity, freeze instead
+                        EnforcerAction::Freeze
+                    }
+                    _ => recommended.clone()
+                }
+            }
+            Severity::Critical => {
+                // Critical severity: Full escalation
+                recommended.clone()
+            }
+        }
     }
 
     /// Stop the monitoring loop
