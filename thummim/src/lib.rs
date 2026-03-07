@@ -2,6 +2,7 @@
 
 pub mod types;
 pub mod error;
+pub mod webhook;
 #[cfg(feature = "metrics")]
 pub mod metrics;
 
