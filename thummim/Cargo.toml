@@ -39,6 +39,9 @@ regex = "1.11"
 # Time handling
 chrono = { version = "0.4", features = ["serde"] }
 
+# UUID generation (for forensics reports)
+uuid = { version = "1.0", features = ["v4"] }
+
 # Error handling
 anyhow = "1.0"
 thiserror = "1.0"

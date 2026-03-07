@@ -164,8 +164,125 @@ async fn run_daemon_mode(args: &Args) -> anyhow::Result<()> {
 async fn run_status_check(_args: &Args) -> anyhow::Result<()> {
     info!("Checking container status");
 
-    // TODO: Implement status check via podman API
-    println!("Status check not yet implemented");
+    let container = "urim";
+
+    // Check if container exists and is running
+    let inspect_output = tokio::process::Command::new("podman")
+        .args(["inspect", "-f", "{{.State.Status}}", container])
+        .output()
+        .await;
+
+    println!("╔════════════════════════════════════════════════════════════╗");
+    println!("║              URIM ✠ THUMMIM STATUS                         ║");
+    println!("╚════════════════════════════════════════════════════════════╝");
+    println!();
+
+    match inspect_output {
+        Ok(output) if output.status.success() => {
+            let status = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            println!("Container:    {} ({})", container, status);
+
+            // Get container details
+            let details = tokio::process::Command::new("podman")
+                .args(["inspect", "-f",
+                    "IP: {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}} | \
+                     PIDs: {{.State.Pid}} | \
+                     Started: {{.State.StartedAt}}",
+                    container])
+                .output()
+                .await;
+
+            if let Ok(d) = details {
+                if d.status.success() {
+                    println!("Details:      {}", String::from_utf8_lossy(&d.stdout).trim());
+                }
+            }
+
+            // Get resource usage
+            let stats = tokio::process::Command::new("podman")
+                .args(["stats", "--no-stream", "--format",
+                    "CPU: {{.CPUPerc}} | MEM: {{.MemUsage}} | NET: {{.NetIO}}",
+                    container])
+                .output()
+                .await;
+
+            if let Ok(s) = stats {
+                if s.status.success() {
+                    println!("Resources:    {}", String::from_utf8_lossy(&s.stdout).trim());
+                }
+            }
+        }
+        Ok(_) => {
+            println!("Container:    {} (not found)", container);
+        }
+        Err(e) => {
+            println!("Container:    Error checking status: {}", e);
+        }
+    }
+
+    println!();
+
+    // Check Thummim process
+    let thummim_pid = std::fs::read_to_string("/tmp/thummim.pid")
+        .or_else(|_| std::fs::read_to_string("../shared/control/thummim.pid"))
+        .ok();
+
+    if let Some(pid) = thummim_pid {
+        let pid = pid.trim();
+        // Check if process is running
+        let proc_path = format!("/proc/{}", pid);
+        if std::path::Path::new(&proc_path).exists() {
+            println!("Thummim:      Running (PID: {})", pid);
+        } else {
+            println!("Thummim:      Stale PID file (PID: {} not running)", pid);
+        }
+    } else {
+        println!("Thummim:      Not running (no PID file found)");
+    }
+
+    println!();
+
+    // Check audit log
+    let audit_dir = std::path::Path::new("../shared/audit");
+    let enforcement_log = audit_dir.join("enforcement.log");
+
+    if enforcement_log.exists() {
+        if let Ok(content) = std::fs::read_to_string(&enforcement_log) {
+            let lines: Vec<&str> = content.lines().collect();
+            println!("Enforcements: {} actions logged", lines.len());
+
+            // Show last 3 actions
+            if !lines.is_empty() {
+                println!("Recent actions:");
+                for line in lines.iter().rev().take(3) {
+                    if let Ok(json) = serde_json::from_str::<serde_json::Value>(line) {
+                        println!("  • {} [{}] {}",
+                            json.get("timestamp").and_then(|v| v.as_str()).unwrap_or("?"),
+                            json.get("severity").and_then(|v| v.as_str()).unwrap_or("?"),
+                            json.get("message").and_then(|v| v.as_str()).unwrap_or("?"),
+                        );
+                    }
+                }
+            }
+        }
+    } else {
+        println!("Enforcements: No actions logged yet");
+    }
+
+    println!();
+
+    // Check snapshots
+    let snapshots_dir = audit_dir.join("snapshots");
+    if snapshots_dir.exists() {
+        if let Ok(entries) = std::fs::read_dir(&snapshots_dir) {
+            let count = entries.count();
+            println!("Snapshots:    {} forensic snapshots", count);
+        }
+    } else {
+        println!("Snapshots:    None");
+    }
+
+    println!();
 
     Ok(())
 }
@@ -179,8 +296,108 @@ async fn run_audit(args: &Args, file: Option<PathBuf>) -> anyhow::Result<()> {
         anyhow::bail!("Audit file not found: {:?}", audit_path);
     }
 
-    // TODO: Implement audit analysis
-    println!("Audit analysis not yet implemented for: {:?}", audit_path);
+    println!("╔════════════════════════════════════════════════════════════╗");
+    println!("║                    SECURITY AUDIT                          ║");
+    println!("╚════════════════════════════════════════════════════════════╝");
+    println!();
+
+    let content = std::fs::read_to_string(&audit_path)?;
+    let lines: Vec<&str> = content.lines().collect();
+
+    println!("Audit file:   {:?}", audit_path);
+    println!("Total events: {}", lines.len());
+    println!();
+
+    // Analyze events
+    let mut event_counts: std::collections::HashMap<String, u32> = std::collections::HashMap::new();
+    let mut severity_counts: std::collections::HashMap<String, u32> = std::collections::HashMap::new();
+    let mut detector_counts: std::collections::HashMap<String, u32> = std::collections::HashMap::new();
+    let mut suspicious_events: Vec<serde_json::Value> = Vec::new();
+
+    for line in &lines {
+        if let Ok(event) = serde_json::from_str::<serde_json::Value>(line) {
+            // Count by type
+            if let Some(event_type) = event.get("type").and_then(|v| v.as_str()) {
+                *event_counts.entry(event_type.to_string()).or_insert(0) += 1;
+            }
+
+            // Count by severity
+            if let Some(severity) = event.get("severity").and_then(|v| v.as_str()) {
+                *severity_counts.entry(severity.to_string()).or_insert(0) += 1;
+            }
+
+            // Count by detector
+            if let Some(detector) = event.get("detector").and_then(|v| v.as_str()) {
+                *detector_counts.entry(detector.to_string()).or_insert(0) += 1;
+            }
+
+            // Track high/critical severity
+            if let Some(sev) = event.get("severity").and_then(|v| v.as_str()) {
+                if sev == "High" || sev == "Critical" {
+                    suspicious_events.push(event);
+                }
+            }
+        }
+    }
+
+    println!("Event types:");
+    for (event_type, count) in &event_counts {
+        println!("  {:20} {}", event_type, count);
+    }
+    println!();
+
+    if !severity_counts.is_empty() {
+        println!("Severity breakdown:");
+        for (severity, count) in &severity_counts {
+            println!("  {:20} {}", severity, count);
+        }
+        println!();
+    }
+
+    if !detector_counts.is_empty() {
+        println!("Detector triggers:");
+        for (detector, count) in &detector_counts {
+            println!("  {:20} {}", detector, count);
+        }
+        println!();
+    }
+
+    if !suspicious_events.is_empty() {
+        println!("⚠ HIGH/CRITICAL EVENTS ({})", suspicious_events.len());
+        println!("─────────────────────────────────────────────────────────────");
+        for event in suspicious_events.iter().take(10) {
+            let ts = event.get("timestamp").and_then(|v| v.as_str()).unwrap_or("?");
+            let sev = event.get("severity").and_then(|v| v.as_str()).unwrap_or("?");
+            let msg = event.get("message").and_then(|v| v.as_str()).unwrap_or("?");
+            let det = event.get("detector").and_then(|v| v.as_str()).unwrap_or("?");
+
+            println!("[{}] [{}] {}", ts, sev, msg);
+            println!("    Detector: {}", det);
+        }
+
+        if suspicious_events.len() > 10 {
+            println!("... and {} more", suspicious_events.len() - 10);
+        }
+        println!();
+    }
+
+    // Risk assessment
+    let critical = severity_counts.get("Critical").unwrap_or(&0);
+    let high = severity_counts.get("High").unwrap_or(&0);
+    let medium = severity_counts.get("Medium").unwrap_or(&0);
+
+    let risk_level = if *critical > 0 {
+        "CRITICAL - Immediate action required"
+    } else if *high > 0 {
+        "HIGH - Review suspicious events"
+    } else if *medium > 0 {
+        "MEDIUM - Monitor closely"
+    } else {
+        "LOW - No significant threats detected"
+    };
+
+    println!("Risk Assessment: {}", risk_level);
+    println!();
 
     Ok(())
 }
@@ -197,8 +414,166 @@ fn run_tests(all: bool) -> anyhow::Result<()> {
 async fn run_forensics(_args: &Args, output: &PathBuf) -> anyhow::Result<()> {
     info!(output = ?output, "Generating forensic report");
 
-    // TODO: Implement forensics report generation
-    println!("Forensics report generation not yet implemented");
+    println!("Generating forensic report...");
+
+    let container = "urim";
+    let timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
+    let report_dir = output.join(format!("forensic_report_{}", timestamp));
+
+    // Create report directory
+    std::fs::create_dir_all(&report_dir)?;
+
+    println!("Report directory: {:?}", report_dir);
+
+    // 1. Collect container info
+    println!("  • Collecting container information...");
+    let inspect_output = tokio::process::Command::new("podman")
+        .args(["inspect", container])
+        .output()
+        .await;
+
+    if let Ok(output) = inspect_output {
+        if output.status.success() {
+            std::fs::write(
+                report_dir.join("container_inspect.json"),
+                &output.stdout,
+            )?;
+        }
+    }
+
+    // 2. Get container logs
+    println!("  • Collecting container logs...");
+    let logs_output = tokio::process::Command::new("podman")
+        .args(["logs", "--tail", "1000", container])
+        .output()
+        .await;
+
+    if let Ok(output) = logs_output {
+        std::fs::write(
+            report_dir.join("container_logs.txt"),
+            &output.stdout,
+        )?;
+    }
+
+    // 3. Get process list
+    println!("  • Collecting process information...");
+    let top_output = tokio::process::Command::new("podman")
+        .args(["top", container])
+        .output()
+        .await;
+
+    if let Ok(output) = top_output {
+        std::fs::write(
+            report_dir.join("processes.txt"),
+            &output.stdout,
+        )?;
+    }
+
+    // 4. Copy audit logs
+    println!("  • Collecting audit logs...");
+    let audit_dir = std::path::Path::new("../shared/audit");
+
+    if let Ok(entries) = std::fs::read_dir(audit_dir) {
+        for entry in entries.flatten() {
+            let src = entry.path();
+            if src.is_file() {
+                let dest = report_dir.join(src.file_name().unwrap());
+                let _ = std::fs::copy(&src, &dest);
+            }
+        }
+    }
+
+    // 5. Get network connections
+    println!("  • Collecting network information...");
+    let netstat_output = tokio::process::Command::new("podman")
+        .args(["exec", container, "ss", "-tulpn"])
+        .output()
+        .await;
+
+    if let Ok(output) = netstat_output {
+        std::fs::write(
+            report_dir.join("network_connections.txt"),
+            &output.stdout,
+        )?;
+    }
+
+    // 6. Create container snapshot (image)
+    println!("  • Creating container snapshot...");
+    let image_name = format!("urim-forensic-{}", timestamp);
+    let commit_output = tokio::process::Command::new("podman")
+        .args(["commit", "-m", "Forensic snapshot", container, &image_name])
+        .output()
+        .await;
+
+    if let Ok(output) = commit_output {
+        if output.status.success() {
+            std::fs::write(
+                report_dir.join("snapshot_image.txt"),
+                &format!("{}\n", image_name),
+            )?;
+            println!("    Snapshot image: {}", image_name);
+        }
+    }
+
+    // 7. Generate report manifest
+    let manifest = serde_json::json!({
+        "report_id": uuid::Uuid::new_v4().to_string(),
+        "generated_at": chrono::Utc::now().to_rfc3339(),
+        "container": container,
+        "files": {
+            "container_inspect": "container_inspect.json",
+            "container_logs": "container_logs.txt",
+            "processes": "processes.txt",
+            "network": "network_connections.txt",
+            "snapshot_image": "snapshot_image.txt",
+        }
+    });
+
+    std::fs::write(
+        report_dir.join("manifest.json"),
+        serde_json::to_string_pretty(&manifest)?,
+    )?;
+
+    // 8. Create summary
+    let summary = format!(
+        r#"URIM ✠ THUMMIM FORENSIC REPORT
+================================
+
+Report ID:     {}
+Generated:     {}
+Container:     {}
+
+Contents:
+  - container_inspect.json  : Full container configuration
+  - container_logs.txt      : Last 1000 log lines
+  - processes.txt           : Running processes
+  - network_connections.txt : Network connections
+  - snapshot_image.txt      : Container image name for analysis
+  - manifest.json           : This report's metadata
+
+To analyze the snapshot:
+  podman run -it {} /bin/bash
+
+To export the filesystem:
+  podman export {} > filesystem.tar
+
+"#,
+        manifest.get("report_id").and_then(|v| v.as_str()).unwrap_or("?"),
+        manifest.get("generated_at").and_then(|v| v.as_str()).unwrap_or("?"),
+        container,
+        image_name,
+        container
+    );
+
+    std::fs::write(report_dir.join("README.txt"), &summary)?;
+
+    println!();
+    println!("╔════════════════════════════════════════════════════════════╗");
+    println!("║               FORENSIC REPORT COMPLETE                     ║");
+    println!("╚════════════════════════════════════════════════════════════╝");
+    println!();
+    println!("Report saved to: {:?}", report_dir);
+    println!();
 
     Ok(())
 }

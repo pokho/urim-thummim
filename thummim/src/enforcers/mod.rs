@@ -87,10 +87,18 @@ impl Enforcer for LogEnforcer {
             "details": anomaly.details,
         });
 
-        // Write to enforcement log
+        // Append to enforcement log
         let log_path = self.config.audit_dir.join("enforcement.log");
         let log_line = format!("{}\n", serde_json::to_string(&log_entry)?);
-        std::fs::write(&log_path, log_line)?;
+
+        // Use OpenOptions to append
+        use std::fs::OpenOptions;
+        use std::io::Write;
+        let mut file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log_path)?;
+        file.write_all(log_line.as_bytes())?;
 
         Ok(())
     }
