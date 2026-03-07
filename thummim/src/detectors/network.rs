@@ -65,7 +65,7 @@ impl NetworkDetector {
         let config = load_config(&monitor_config.config_dir, "rules")
             .ok()
             .and_then(|v| v.get("network").cloned())
-            .map(|v| serde_yaml::from_value(v))
+            .map(serde_yaml::from_value)
             .transpose()?
             .unwrap_or_else(|| NetworkConfig {
                 allowed_domains: vec![
@@ -169,7 +169,7 @@ impl NetworkDetector {
             // Check if intervals are suspiciously regular
             if let Some(avg) = intervals.iter().sum::<u64>().checked_div(intervals.len() as u64) {
                 let variance: u64 = intervals.iter()
-                    .map(|i| (*i as i64 - avg as i64).abs() as u64)
+                    .map(|i| (*i as i64 - avg as i64).unsigned_abs())
                     .sum::<u64>() / intervals.len().max(1) as u64;
 
                 // Low variance = regular intervals = potential beaconing

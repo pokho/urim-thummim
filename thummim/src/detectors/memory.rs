@@ -50,9 +50,9 @@ impl MemoryDetector {
         let config = load_config(&monitor_config.config_dir, "thresholds")
             .ok()
             .and_then(|v| v.get("memory").cloned())
-            .map(|v| serde_yaml::from_value(v))
+            .map(serde_yaml::from_value)
             .transpose()?
-            .unwrap_or_else(|| MemoryConfig {
+            .unwrap_or(MemoryConfig {
                 warning_threshold: 80.0,
                 critical_threshold: 95.0,
                 sustained_duration: 30,

@@ -91,9 +91,9 @@ impl InjectionDetector {
         let config = load_config(&monitor_config.config_dir, "rules")
             .ok()
             .and_then(|v| v.get("injection").cloned())
-            .map(|v| serde_yaml::from_value(v))
+            .map(serde_yaml::from_value)
             .transpose()?
-            .unwrap_or_else(|| InjectionConfig {
+            .unwrap_or(InjectionConfig {
                 strict_mode: false,
                 confidence_threshold: 0.7,
                 max_indicators: 3,

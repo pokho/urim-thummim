@@ -56,7 +56,7 @@ impl ProcessDetector {
         let config = load_config(&monitor_config.config_dir, "rules")
             .ok()
             .and_then(|v| v.get("process").cloned())
-            .map(|v| serde_yaml::from_value(v))
+            .map(serde_yaml::from_value)
             .transpose()?
             .unwrap_or_else(|| ProcessConfig {
                 max_pids: 500,

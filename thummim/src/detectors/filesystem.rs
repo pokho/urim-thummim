@@ -47,7 +47,7 @@ impl FilesystemDetector {
         let config = load_config(&monitor_config.config_dir, "rules")
             .ok()
             .and_then(|v| v.get("filesystem").cloned())
-            .map(|v| serde_yaml::from_value(v))
+            .map(serde_yaml::from_value)
             .transpose()?
             .unwrap_or_else(|| FilesystemConfig {
                 allowed_paths: vec![
@@ -136,16 +136,16 @@ impl FilesystemDetector {
         }
 
         // Check if write is outside allowed paths
-        if event.event_type.contains("WRITE") || event.event_type.contains("CREATE") {
-            if !self.is_path_allowed(&event.path) {
-                results.push(create_anomaly(
-                    "filesystem",
-                    Severity::High,
-                    &format!("Write outside allowed paths: {}", event.path),
-                    serde_json::to_value(event).unwrap_or_default(),
-                    EnforcerAction::Log,
-                ));
-            }
+        if (event.event_type.contains("WRITE") || event.event_type.contains("CREATE"))
+            && !self.is_path_allowed(&event.path)
+        {
+            results.push(create_anomaly(
+                "filesystem",
+                Severity::High,
+                &format!("Write outside allowed paths: {}", event.path),
+                serde_json::to_value(event).unwrap_or_default(),
+                EnforcerAction::Log,
+            ));
         }
 
         // Check suspicious patterns

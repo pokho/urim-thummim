@@ -509,7 +509,7 @@ async fn run_forensics(_args: &Args, output: &PathBuf) -> anyhow::Result<()> {
         if output.status.success() {
             std::fs::write(
                 report_dir.join("snapshot_image.txt"),
-                &format!("{}\n", image_name),
+                format!("{}\n", image_name),
             )?;
             println!("    Snapshot image: {}", image_name);
         }

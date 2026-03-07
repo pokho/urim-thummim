@@ -36,7 +36,7 @@ impl SnapshotEnforcer {
         let output = tokio::process::Command::new("podman")
             .args([
                 "commit",
-                "--message", &format!("Forensic snapshot from Thummim"),
+                "--message", "Forensic snapshot from Thummim",
                 container,
                 &image_name,
             ])

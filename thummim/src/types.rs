@@ -3,18 +3,13 @@
 use serde::{Serialize, Deserialize};
 
 /// Severity level for anomalies
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Severity {
+    #[default]
     Low,
     Medium,
     High,
     Critical,
-}
-
-impl Default for Severity {
-    fn default() -> Self {
-        Self::Low
-    }
 }
 
 impl std::fmt::Display for Severity {
