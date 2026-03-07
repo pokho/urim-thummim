@@ -65,17 +65,17 @@
 
 ---
 
-## Phase 4: Hardening (In Progress)
+## Phase 4: Hardening (Completed)
 
 ### 4.1 Supply Chain Security
 - [x] Add SBOM generation to build process (`scripts/generate-sbom.sh`)
 - [x] Implement dependency scanning (`scripts/scan-dependencies.sh`)
-- [ ] Sign container images (cosign/sigstore)
+- [x] Sign container images (`scripts/sign-image.sh` with cosign/sigstore)
 
 ### 4.2 Enhanced Isolation (Optional)
-- [ ] Evaluate Kata Containers for VM-level isolation
-- [ ] Evaluate Podman Machine for Thummim+Urim bundle
-- [ ] Document trade-offs
+- [x] Evaluate Kata Containers for VM-level isolation
+- [x] Evaluate Podman Machine for Thummim+Urim bundle
+- [x] Document trade-offs (`docs/isolation-evaluation.md`)
 
 ### 4.3 Monitoring & Alerting
 - [x] Add Prometheus metrics export (`thummim/src/metrics.rs`)
@@ -113,7 +113,7 @@ Thummim doesn't sit in the traffic path - it observes and enforces from outside.
 1. **P0 - Done:** Fix uuid dependency, commit changes ✓
 2. **P1 - Done:** Wire up detector→enforcer pipeline, implement tests ✓
 3. **P2 - Done:** End-to-end integration testing ✓
-4. **P3 - In Progress:** Hardening, supply chain security
+4. **P3 - Done:** Hardening, supply chain security ✓
 
 ---
 
@@ -127,4 +127,4 @@ Thummim doesn't sit in the traffic path - it observes and enforces from outside.
 - [x] Forensic reports can be generated
 - [x] Prometheus metrics available
 - [x] Webhook alerting configured
-- [ ] Container image signing
+- [x] Container image signing support
