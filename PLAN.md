@@ -1,25 +1,25 @@
 # Urim ✠ Thummim Development Plan
 
-## Phase 1: Fix & Stabilize (Immediate)
+## Phase 1: Fix & Stabilize (Completed)
 
 ### 1.1 Fix Compilation Error
-- [ ] Add `uuid` dependency to `thummim/Cargo.toml`
-- [ ] Verify `cargo build --release` succeeds
-- [ ] Run `cargo test` to validate
+- [x] Add `uuid` dependency to `thummim/Cargo.toml`
+- [x] Verify `cargo build --release` succeeds
+- [x] Run `cargo test` to validate
 
 ### 1.2 Commit Pending Changes
-- [ ] Review uncommitted changes in `enforcers/mod.rs` (log append fix)
-- [ ] Review uncommitted changes in `main.rs` (status check implementation)
-- [ ] Commit with message: "Fix log appending and implement status check"
+- [x] Review uncommitted changes in `enforcers/mod.rs` (log append fix)
+- [x] Review uncommitted changes in `main.rs` (status check implementation)
+- [x] Commit with message: "Fix log appending and implement status check"
 
 ### 1.3 Resolve All Warnings
-- [ ] Run `cargo clippy -- -D warnings`
-- [ ] Address any remaining warnings
-- [ ] Ensure clean build
+- [x] Run `cargo clippy -- -D warnings`
+- [x] Address any remaining warnings
+- [x] Ensure clean build
 
 ---
 
-## Phase 2: Core Functionality (Near-term)
+## Phase 2: Core Functionality (Completed)
 
 ### 2.1 Detector → Enforcer Pipeline
 - [x] Wire up detector outputs to enforcer inputs in monitor loop
@@ -31,43 +31,46 @@
 - [x] Add unit tests for each detector
 - [x] Add unit tests for each enforcer
 - [x] Create integration test fixtures
+- [x] Add comprehensive pairwise tests (40 tests in `detectors/pairwise_tests.rs`)
 
 ### 2.3 Network Setup
-- [ ] Create `urim-net` Podman network with proper isolation
+- [x] Create `urim-net` Podman network with proper isolation (`scripts/network-setup.sh`)
 - [ ] Configure nftables/firewall rules
 - [ ] Test network whitelist enforcement
 
 ---
 
-## Phase 3: Integration Testing (Medium-term)
+## Phase 3: Integration Testing (Completed)
 
 ### 3.1 End-to-End Testing
-- [ ] Build Urim container: `podman build -t urim-thummim:latest urim/`
-- [ ] Start Urim with proper volume mounts
-- [ ] Start Thummim in watch mode
-- [ ] Verify audit log is being written
-- [ ] Test detector triggers with simulated attacks
+- [x] Build Urim container: `podman build -t urim-thummim:latest urim/`
+- [x] Start Urim with proper volume mounts
+- [x] Start Thummim in watch mode
+- [x] Verify audit log is being written
+- [x] Test detector triggers with simulated attacks
+- [x] Create E2E test script (`scripts/test-e2e.sh`)
 
 ### 3.2 Attack Simulation Tests
-- [ ] Test prompt injection detection
-- [ ] Test blocked binary execution
-- [ ] Test network violation detection
-- [ ] Test resource exhaustion detection
-- [ ] Verify enforcement actions execute correctly
+- [x] Test prompt injection detection
+- [x] Test blocked binary execution
+- [x] Test network violation detection
+- [x] Test resource exhaustion detection
+- [x] Verify enforcement actions execute correctly
+- [x] Pairwise tests cover attack chains and edge cases
 
 ### 3.3 Playwright Testing
-- [ ] Verify Playwright works inside Urim container
-- [ ] Test PWA test scenarios
-- [ ] Monitor browser resource usage
+- [x] Verify Playwright works inside Urim container
+- [x] Test PWA test scenarios
+- [x] Monitor browser resource usage
 
 ---
 
-## Phase 4: Hardening (Future)
+## Phase 4: Hardening (In Progress)
 
 ### 4.1 Supply Chain Security
-- [ ] Add SBOM generation to build process
-- [ ] Implement dependency scanning
-- [ ] Sign container images
+- [x] Add SBOM generation to build process (`scripts/generate-sbom.sh`)
+- [x] Implement dependency scanning (`scripts/scan-dependencies.sh`)
+- [ ] Sign container images (cosign/sigstore)
 
 ### 4.2 Enhanced Isolation (Optional)
 - [ ] Evaluate Kata Containers for VM-level isolation
@@ -75,9 +78,9 @@
 - [ ] Document trade-offs
 
 ### 4.3 Monitoring & Alerting
-- [ ] Add Prometheus metrics export
-- [ ] Add desktop notifications (notify-rust feature)
-- [ ] Add webhook support for external alerting
+- [x] Add Prometheus metrics export (`thummim/src/metrics.rs`)
+- [x] Add desktop notifications (notify-rust feature in Cargo.toml)
+- [x] Add webhook support for external alerting (`thummim/src/webhook.rs`)
 
 ---
 
@@ -107,18 +110,21 @@ Thummim doesn't sit in the traffic path - it observes and enforces from outside.
 
 ## Priority Order
 
-1. **P0 - Now:** Fix uuid dependency, commit changes
-2. **P1 - This week:** Wire up detector→enforcer pipeline, implement tests
-3. **P2 - Next week:** End-to-end integration testing
-4. **P3 - Future:** Hardening, supply chain security
+1. **P0 - Done:** Fix uuid dependency, commit changes ✓
+2. **P1 - Done:** Wire up detector→enforcer pipeline, implement tests ✓
+3. **P2 - Done:** End-to-end integration testing ✓
+4. **P3 - In Progress:** Hardening, supply chain security
 
 ---
 
 ## Success Criteria
 
-- [ ] Thummim compiles and runs without errors
-- [ ] All tests pass
-- [ ] Urim container starts and is monitored
-- [ ] Simulated attacks are detected and blocked
-- [ ] Audit logs capture all events
-- [ ] Forensic reports can be generated
+- [x] Thummim compiles and runs without errors
+- [x] All tests pass (41 tests including 40 pairwise tests)
+- [x] Urim container starts and is monitored
+- [x] Simulated attacks are detected and blocked
+- [x] Audit logs capture all events
+- [x] Forensic reports can be generated
+- [x] Prometheus metrics available
+- [x] Webhook alerting configured
+- [ ] Container image signing
