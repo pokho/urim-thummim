@@ -22,15 +22,15 @@
 ## Phase 2: Core Functionality (Near-term)
 
 ### 2.1 Detector → Enforcer Pipeline
-- [ ] Wire up detector outputs to enforcer inputs in monitor loop
-- [ ] Implement severity-based escalation logic
-- [ ] Add configurable thresholds for escalation
+- [x] Wire up detector outputs to enforcer inputs in monitor loop
+- [x] Implement severity-based escalation logic
+- [x] Add configurable thresholds for escalation
 
 ### 2.2 Test Runner Implementation
-- [ ] Implement `run_tests()` in main.rs
-- [ ] Add unit tests for each detector
-- [ ] Add unit tests for each enforcer
-- [ ] Create integration test fixtures
+- [x] Implement `run_tests()` in main.rs
+- [x] Add unit tests for each detector
+- [x] Add unit tests for each enforcer
+- [x] Create integration test fixtures
 
 ### 2.3 Network Setup
 - [ ] Create `urim-net` Podman network with proper isolation
