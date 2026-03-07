@@ -124,6 +124,41 @@ start_thummim() {
     fi
 }
 
+# Build dashboard
+build_dashboard() {
+    log "Building Thummim with dashboard feature..."
+
+    cd "${THUMMIM_DIR}"
+
+    if command -v cargo &>/dev/null; then
+        cargo build --release --features dashboard || warn "Failed to build dashboard (continuing anyway)"
+    else
+        warn "Skipping dashboard build - cargo not available"
+    fi
+}
+
+# Start Dashboard server
+start_dashboard() {
+    log "Starting Dashboard server..."
+
+    cd "${THUMMIM_DIR}"
+
+    local port="${DASHBOARD_PORT:-8080}"
+
+    # Check if binary exists with dashboard feature
+    if [[ -x "./target/release/thummim" ]]; then
+        ./target/release/thummim dashboard --port "$port" &
+        echo $! > "${SHARED_DIR}/control/dashboard.pid"
+        log "Dashboard started at http://localhost:$port/ (PID: $(cat ${SHARED_DIR}/control/dashboard.pid))"
+    else
+        warn "Dashboard binary not found. Building..."
+        cargo build --release --features dashboard || error "Failed to build dashboard"
+        ./target/release/thummim dashboard --port "$port" &
+        echo $! > "${SHARED_DIR}/control/dashboard.pid"
+        log "Dashboard started at http://localhost:$port/ (PID: $(cat ${SHARED_DIR}/control/dashboard.pid))"
+    fi
+}
+
 # Print status
 print_status() {
     echo ""
@@ -133,6 +168,14 @@ print_status() {
     echo ""
     echo "Container: $(podman ps -f name=urim --format '{{.ID}}' 2>/dev/null || echo 'not running')"
     echo "Audit logs: ${SHARED_DIR}/audit/"
+
+    if [[ -f "${SHARED_DIR}/control/dashboard.pid" ]]; then
+        local dash_pid=$(cat "${SHARED_DIR}/control/dashboard.pid" 2>/dev/null)
+        if kill -0 "$dash_pid" 2>/dev/null; then
+            echo "Dashboard: http://localhost:${DASHBOARD_PORT:-8080}/ (PID: $dash_pid)"
+        fi
+    fi
+
     echo ""
     echo "To connect to Urim:"
     echo "  podman exec -it urim bash"
@@ -162,6 +205,10 @@ main() {
             ;;
         thummim)
             start_thummim
+            ;;
+        dashboard)
+            build_dashboard
+            start_dashboard
             ;;
         build)
             build_urim

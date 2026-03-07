@@ -5,6 +5,8 @@ pub mod error;
 pub mod webhook;
 #[cfg(feature = "metrics")]
 pub mod metrics;
+#[cfg(feature = "dashboard")]
+pub mod api;
 
 pub use types::*;
 pub use error::{ThummimError, Result};

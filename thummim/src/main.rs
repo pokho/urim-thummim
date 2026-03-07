@@ -79,6 +79,14 @@ enum Commands {
         #[arg(short, long, default_value = "9090")]
         port: u16,
     },
+
+    /// Start web dashboard
+    #[cfg(feature = "dashboard")]
+    Dashboard {
+        /// Port for dashboard server
+        #[arg(short, long, default_value = "8080")]
+        port: u16,
+    },
 }
 
 #[tokio::main]
@@ -138,6 +146,10 @@ async fn main() -> anyhow::Result<()> {
         #[cfg(feature = "metrics")]
         Some(Commands::Metrics { port }) => {
             run_metrics_server(port).await?;
+        }
+        #[cfg(feature = "dashboard")]
+        Some(Commands::Dashboard { port }) => {
+            run_dashboard_server(port).await?;
         }
         None => {
             // Default: start daemon
@@ -865,4 +877,23 @@ async fn run_metrics_server(port: u16) -> anyhow::Result<()> {
     println!();
 
     thummim::metrics::start_server(port).await
+}
+
+/// Run dashboard server (only available with dashboard feature)
+#[cfg(feature = "dashboard")]
+async fn run_dashboard_server(port: u16) -> anyhow::Result<()> {
+    info!(port = port, "Starting dashboard server");
+
+    println!("╔════════════════════════════════════════════════════════════╗");
+    println!("║              URIM ✠ THUMMIM DASHBOARD                       ║");
+    println!("╚════════════════════════════════════════════════════════════╝");
+    println!();
+    println!("Dashboard:    http://localhost:{}/", port);
+    println!("API status:   http://localhost:{}/api/status", port);
+    println!("Health:       http://localhost:{}/health", port);
+    println!();
+    println!("Press Ctrl+C to stop...");
+    println!();
+
+    thummim::api::start_dashboard_server(port).await
 }

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urim ✠ Thummim Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent: #58a6ff;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+            --critical: #ff7b72;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .refresh-info {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-running {
+            background-color: rgba(63, 185, 80, 0.2);
+            color: var(--success);
+        }
+
+        .status-stopped {
+            background-color: rgba(248, 81, 73, 0.2);
+            color: var(--danger);
+        }
+
+        .status-frozen {
+            background-color: rgba(210, 153, 34, 0.2);
+            color: var(--warning);
+        }
+
+        .status-unknown {
+            background-color: rgba(139, 148, 158, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 6px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--border);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #4c9aed;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background-color: #e64a42;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            border-color: var(--warning);
+            color: #000;
+        }
+
+        .btn-warning:hover {
+            background-color: #c48a1f;
+        }
+
+        .log-list {
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.8125rem;
+        }
+
+        .log-entry {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-timestamp {
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .log-severity {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .severity-low {
+            background-color: rgba(63, 185, 80, 0.2);
+            color: var(--success);
+        }
+
+        .severity-medium {
+            background-color: rgba(210, 153, 34, 0.2);
+            color: var(--warning);
+        }
+
+        .severity-high {
+            background-color: rgba(248, 81, 73, 0.2);
+            color: var(--danger);
+        }
+
+        .severity-critical {
+            background-color: rgba(255, 123, 114, 0.3);
+            color: var(--critical);
+        }
+
+        .log-message {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .log-detector {
+            color: var(--accent);
+            font-size: 0.75rem;
+        }
+
+        .network-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .network-category {
+            margin-bottom: 16px;
+        }
+
+        .network-category-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+
+        .network-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .network-domain {
+            font-family: monospace;
+            color: var(--accent);
+        }
+
+        .network-reason {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .network-remove {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .network-remove:hover {
+            color: var(--danger);
+        }
+
+        .add-network-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .add-network-form input,
+        .add-network-form select {
+            padding: 8px 12px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .add-network-form input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .error-message {
+            background-color: rgba(248, 81, 73, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 16px;
+            color: var(--danger);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .add-network-form {
+                flex-direction: column;
+            }
+
+            .add-network-form input,
+            .add-network-form select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">✠</span>
+                <h1>Urim ✠ Thummim</h1>
+            </div>
+            <div class="refresh-info">
+                Auto-refresh: 5s | <span id="last-refresh">-</span>
+            </div>
+        </header>
+
+        <div id="error-container"></div>
+
+        <div class="grid">
+            <!-- Container Status Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Container Status</span>
+                    <span id="container-status-badge" class="status-badge status-unknown">Unknown</span>
+                </div>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="cpu-percent">-</div>
+                        <div class="metric-label">CPU %</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="memory-percent">-</div>
+                        <div class="metric-label">Memory %</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="memory-bytes">-</div>
+                        <div class="metric-label">Memory</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="process-count">-</div>
+                        <div class="metric-label">Processes</div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="btn-start" onclick="startContainer()">Start</button>
+                    <button class="btn btn-danger" id="btn-stop" onclick="stopContainer()">Stop</button>
+                    <button class="btn btn-warning" id="btn-freeze" onclick="freezeContainer()">Freeze</button>
+                    <button class="btn" id="btn-unfreeze" onclick="unfreezeContainer()">Unfreeze</button>
+                </div>
+            </div>
+
+            <!-- Thummim Status Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Thummim Watchdog</span>
+                    <span id="thummim-status-badge" class="status-badge status-unknown">Unknown</span>
+                </div>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="thummim-pid">-</div>
+                        <div class="metric-label">PID</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="thummim-uptime">-</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs Card -->
+            <div class="card" style="grid-column: span 2;">
+                <div class="card-header">
+                    <span class="card-title">Recent Audit Logs</span>
+                    <button class="btn" onclick="loadLogs()">Refresh</button>
+                </div>
+                <div class="log-list" id="log-list">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Network Config Card -->
+            <div class="card" style="grid-column: span 2;">
+                <div class="card-header">
+                    <span class="card-title">Network Whitelist</span>
+                    <button class="btn" onclick="loadNetworkConfig()">Refresh</button>
+                </div>
+                <div class="network-list" id="network-list">
+                    <div class="loading">Loading...</div>
+                </div>
+                <div class="add-network-form">
+                    <select id="network-category">
+                        <option value="llm_apis">LLM APIs</option>
+                        <option value="package_registries">Package Registries</option>
+                        <option value="version_control">Version Control</option>
+                        <option value="search">Search</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                    <input type="text" id="network-domain" placeholder="domain.com">
+                    <input type="text" id="network-ports" placeholder="443" value="443">
+                    <input type="text" id="network-reason" placeholder="Reason (optional)">
+                    <button class="btn btn-primary" onclick="addNetworkEntry()">Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let refreshInterval;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStatus();
+            loadLogs();
+            loadNetworkConfig();
+            refreshInterval = setInterval(loadStatus, 5000);
+        });
+
+        function showError(message) {
+            const container = document.getElementById('error-container');
+            container.innerHTML = `<div class="error-message">${escapeHtml(message)}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function updateLastRefresh() {
+            document.getElementById('last-refresh').textContent = new Date().toLocaleTimeString();
+        }
+
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                if (!response.ok) throw new Error('Failed to load status');
+                const data = await response.json();
+
+                // Update container status
+                const container = data.container;
+                const badge = document.getElementById('container-status-badge');
+                badge.textContent = container.status.charAt(0).toUpperCase() + container.status.slice(1);
+                badge.className = 'status-badge status-' + (container.running ? 'running' : container.status === 'paused' ? 'frozen' : 'stopped');
+
+                document.getElementById('cpu-percent').textContent = container.cpu_percent.toFixed(1) + '%';
+                document.getElementById('memory-percent').textContent = container.memory_percent.toFixed(1) + '%';
+                document.getElementById('memory-bytes').textContent = formatBytes(container.memory_bytes);
+                document.getElementById('process-count').textContent = container.process_count;
+
+                // Update button states
+                document.getElementById('btn-start').disabled = container.running;
+                document.getElementById('btn-stop').disabled = !container.running;
+                document.getElementById('btn-freeze').disabled = !container.running;
+                document.getElementById('btn-unfreeze').disabled = container.status !== 'paused';
+
+                // Update Thummim status
+                const thummim = data.thummim;
+                const tBadge = document.getElementById('thummim-status-badge');
+                tBadge.textContent = thummim.running ? 'Running' : 'Stopped';
+                tBadge.className = 'status-badge status-' + (thummim.running ? 'running' : 'stopped');
+
+                document.getElementById('thummim-pid').textContent = thummim.pid || '-';
+                document.getElementById('thummim-uptime').textContent = thummim.uptime_secs ? formatUptime(thummim.uptime_secs) : '-';
+
+                updateLastRefresh();
+            } catch (error) {
+                console.error('Failed to load status:', error);
+            }
+        }
+
+        function formatUptime(secs) {
+            if (secs < 60) return secs + 's';
+            if (secs < 3600) return Math.floor(secs / 60) + 'm';
+            if (secs < 86400) return Math.floor(secs / 3600) + 'h ' + Math.floor((secs % 3600) / 60) + 'm';
+            return Math.floor(secs / 86400) + 'd ' + Math.floor((secs % 86400) / 3600) + 'h';
+        }
+
+        async function loadLogs() {
+            try {
+                const response = await fetch('/api/logs');
+                if (!response.ok) throw new Error('Failed to load logs');
+                const logs = await response.json();
+
+                const container = document.getElementById('log-list');
+                if (logs.length === 0) {
+                    container.innerHTML = '<div class="loading">No audit logs found</div>';
+                    return;
+                }
+
+                container.innerHTML = logs.map(log => {
+                    const severity = (log.severity || 'info').toLowerCase();
+                    const severityClass = 'severity-' + (['low', 'medium', 'high', 'critical'].includes(severity) ? severity : 'low');
+                    return `
+                        <div class="log-entry">
+                            <span class="log-timestamp">${escapeHtml(log.timestamp || '-')}</span>
+                            <span class="log-severity ${severityClass}">${escapeHtml(log.severity || 'INFO')}</span>
+                            <div class="log-message">
+                                ${escapeHtml(log.message || log.event_type || 'Unknown event')}
+                                ${log.detector ? `<span class="log-detector">[${escapeHtml(log.detector)}]</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Failed to load logs:', error);
+                document.getElementById('log-list').innerHTML = '<div class="loading">Failed to load logs</div>';
+            }
+        }
+
+        async function loadNetworkConfig() {
+            try {
+                const response = await fetch('/api/config/network');
+                if (!response.ok) throw new Error('Failed to load network config');
+                const data = await response.json();
+
+                const container = document.getElementById('network-list');
+                const categories = data.allowed || {};
+
+                container.innerHTML = Object.entries(categories).map(([category, entries]) => `
+                    <div class="network-category">
+                        <div class="network-category-title">${escapeHtml(category.replace(/_/g, ' '))}</div>
+                        ${entries.map(entry => `
+                            <div class="network-entry">
+                                <div>
+                                    <span class="network-domain">${escapeHtml(entry.domain)}</span>
+                                    <span class="network-reason">: ${escapeHtml(entry.ports.join(', '))} - ${escapeHtml(entry.reason)}</span>
+                                </div>
+                                <button class="network-remove" onclick="removeNetworkEntry('${escapeHtml(category)}', '${escapeHtml(entry.domain)}')">×</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load network config:', error);
+                document.getElementById('network-list').innerHTML = '<div class="loading">Failed to load network config</div>';
+            }
+        }
+
+        async function startContainer() {
+            try {
+                const response = await fetch('/api/container/start', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'error') {
+                    showError(data.message || 'Failed to start container');
+                }
+                setTimeout(loadStatus, 500);
+            } catch (error) {
+                showError('Failed to start container: ' + error.message);
+            }
+        }
+
+        async function stopContainer() {
+            try {
+                const response = await fetch('/api/container/stop', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'error') {
+                    showError(data.message || 'Failed to stop container');
+                }
+                setTimeout(loadStatus, 500);
+            } catch (error) {
+                showError('Failed to stop container: ' + error.message);
+            }
+        }
+
+        async function freezeContainer() {
+            try {
+                const response = await fetch('/api/container/freeze', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'error') {
+                    showError(data.message || 'Failed to freeze container');
+                }
+                setTimeout(loadStatus, 500);
+            } catch (error) {
+                showError('Failed to freeze container: ' + error.message);
+            }
+        }
+
+        async function unfreezeContainer() {
+            try {
+                const response = await fetch('/api/container/unfreeze', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'error') {
+                    showError(data.message || 'Failed to unfreeze container');
+                }
+                setTimeout(loadStatus, 500);
+            } catch (error) {
+                showError('Failed to unfreeze container: ' + error.message);
+            }
+        }
+
+        async function addNetworkEntry() {
+            const category = document.getElementById('network-category').value;
+            const domain = document.getElementById('network-domain').value.trim();
+            const portsStr = document.getElementById('network-ports').value.trim();
+            const reason = document.getElementById('network-reason').value.trim();
+
+            if (!domain) {
+                showError('Please enter a domain');
+                return;
+            }
+
+            const ports = portsStr.split(',').map(p => parseInt(p.trim())).filter(p => !isNaN(p));
+            if (ports.length === 0) {
+                showError('Please enter valid port(s)');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/config/network/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        category,
+                        entry: { domain, ports, reason: reason || 'Added via dashboard' }
+                    })
+                });
+                const data = await response.json();
+                if (data.status === 'error') {
+                    showError(data.message || 'Failed to add entry');
+                } else {
+                    document.getElementById('network-domain').value = '';
+                    document.getElementById('network-reason').value = '';
+                    loadNetworkConfig();
+                }
+            } catch (error) {
+                showError('Failed to add entry: ' + error.message);
+            }
+        }
+
+        async function removeNetworkEntry(category, domain) {
+            if (!confirm(`Remove ${domain} from ${category}?`)) return;
+
+            try {
+                const response = await fetch('/api/config/network/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ category, domain })
+                });
+                const data = await response.json();
+                if (data.status === 'error') {
+                    showError(data.message || 'Failed to remove entry');
+                } else {
+                    loadNetworkConfig();
+                }
+            } catch (error) {
+                showError('Failed to remove entry: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

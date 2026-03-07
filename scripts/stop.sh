@@ -33,6 +33,22 @@ stop_thummim() {
     fi
 }
 
+# Stop Dashboard server
+stop_dashboard() {
+    local pid_file="${SHARED_DIR}/control/dashboard.pid"
+
+    if [[ -f "$pid_file" ]]; then
+        local pid=$(cat "$pid_file")
+        if kill -0 "$pid" 2>/dev/null; then
+            log "Stopping Dashboard (PID: $pid)..."
+            kill -TERM "$pid" 2>/dev/null || true
+            sleep 1
+            kill -KILL "$pid" 2>/dev/null || true
+        fi
+        rm -f "$pid_file"
+    fi
+}
+
 # Stop Urim container
 stop_urim() {
     if podman container exists urim 2>/dev/null; then
@@ -51,6 +67,7 @@ stop_urim() {
 main() {
     log "Stopping Urim ✠ Thummim Framework..."
 
+    stop_dashboard
     stop_thummim
     stop_urim
 
